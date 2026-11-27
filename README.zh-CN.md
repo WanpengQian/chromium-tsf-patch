@@ -20,16 +20,14 @@ Chrome、Edge、VS Code 以及其他 Chromium / Electron 程序不再接受键�
 
 ## 下载和使用
 
-从 [Releases](../../releases) 页面下载 `ChromiumTsfPatch.exe`，双击运行。
+从 [Releases](../../releases) 页面下载 `ChromiumTsfPatch.exe`，双击运行即可。不安装任何东西，不需要管理员权限。
 
-- **安装 / 更新**：复制到 `%LOCALAPPDATA%\ChromiumTsfPatch\`，设为登录后自动启动，并启动后台常驻。
-  不需要管理员权限。
-- 列表里是找到的 Chromium 进程和各自的修补状态。程序启动约半分钟后才会出现在列表里，
-  后台常驻会在这之前就把它修补好。
-- **卸载**：全部移除。在"设置 → 应用"里也能卸载。
+- 程序运行期间持续修补。关闭窗口后它留在通知区域常驻；点图标重新打开窗口，右键图标退出。
+- 列表里是找到的 Chromium 进程和各自的修补状态。程序启动约半分钟后才会出现在列表里。
+- 它不会自己启动。登录后需要手工再打开；想自动启动，可以自己在"启动"文件夹放一个带
+  `/hidden` 参数的快捷方式（直接进通知区域，不弹窗口）。
 - 界面语言跟随 Windows 的显示语言（英文、日文、中文）。
-
-命令行（都是静默执行）：`/install`、`/uninstall`、`/start`、`/stop`。
+- 1.0.0 版会安装副本并添加登录启动项；本版启动时会把这些清掉。
 
 程序没有代码签名，SmartScreen 可能会要求确认；杀毒软件也可能对"写入其他进程内存"的行为报警。
 
@@ -50,7 +48,7 @@ if (text_input_client_->GetTextInputType() == ui::TEXT_INPUT_TYPE_NONE) {
 输入法的编辑写不进去，按键事件永远不完成，Windows 于是扣住这个窗口后续的全部键盘和鼠标输入。
 
 本工具把这个判断的条件跳转在**运行中进程的内存里**改成空操作，让锁照常授予。磁盘上的文件不改。
-程序重启后恢复原样，所以由后台常驻对新启动的进程再修补一次（每 5 秒检查一次）。
+程序重启后恢复原样，所以本工具留在通知区域，对新启动的进程再修补一次（每 5 秒检查一次）。
 
 分析过程和调试器日志见上游问题单里的评论。
 
@@ -63,7 +61,7 @@ if (text_input_client_->GetTextInputType() == ui::TEXT_INPUT_TYPE_NONE) {
 
 被绕过的这个判断当初是有原因的（Chromium 取消组合时重入 `RequestLock`，crbug.com/1483978）。
 后来的 Chromium 改动已经单独处理了那种重入，测试中也没有发现问题，但这终究是绕过，不是修复。
-风险自负；Chromium 正式修复之后请卸载它。
+风险自负；Chromium 正式修复之后就不必再用它。
 
 ## 测试情况
 
@@ -77,7 +75,7 @@ Windows 10 22H2 + 微软拼音：Chrome 158.0.8127.38 和 VS Code 1.148.0（Chro
 产物是 `dist\ChromiumTsfPatch.exe`。
 
 - `src\ChromiumTsfPatch.cs`：定位与修补（`Patcher`）、查找进程（`Scanner`）。
-- `src\App.cs`：安装卸载与后台常驻（`Setup`）、窗口（`MainForm`）、界面文本（`L`）。
+- `src\App.cs`：修补循环（`Watcher`）、窗口和托盘图标（`MainForm`）、界面文本（`L`）。
 
 ## 许可证
 

@@ -22,16 +22,16 @@ Upstream issue: https://issues.chromium.org/issues/328859185
 ## Download and use
 
 Get `ChromiumTsfPatch.exe` from the [Releases](../../releases) page and double-click it.
+That is all: nothing is installed, and no administrator rights are needed.
 
-- **Install / update** copies it to `%LOCALAPPDATA%\ChromiumTsfPatch\`, makes it start at logon
-  and starts the background watcher. No administrator rights are needed.
+- It patches for as long as it runs. Closing the window keeps it running in the notification
+  area; click the icon to open the window again, right-click it to exit.
 - The list shows the Chromium processes it found and whether each one is patched.
-  A program appears in the list about half a minute after it starts; the watcher patches it
-  earlier than that.
-- **Uninstall** removes everything. It is also listed in *Settings > Apps*.
+  A program appears in the list about half a minute after it starts.
+- It does not start by itself. Start it again after you sign in, or put a shortcut with the
+  `/hidden` argument (starts straight into the notification area) in your Startup folder.
 - The window follows the Windows display language (English, Japanese, Chinese).
-
-Command line, all silent: `/install`, `/uninstall`, `/start`, `/stop`.
+- Version 1.0.0 installed a copy and a logon entry; this version removes those when it starts.
 
 The executable is not code-signed, so SmartScreen may ask for confirmation, and antivirus
 software may object to a program that writes into other processes.
@@ -56,8 +56,8 @@ and Windows withholds all further keyboard and mouse input from the window.
 
 This tool replaces the conditional jump of that check with NOPs **in the memory of running
 processes**, so the lock is granted. Nothing on disk is modified. A restarted program is
-unpatched again, which is why a background watcher re-applies the patch to new processes
-(it looks every 5 seconds).
+unpatched again, which is why the tool stays in the notification area and patches new
+processes (it looks every 5 seconds).
 
 The analysis behind this, with debugger logs, is in the comment on the upstream issue.
 
@@ -75,7 +75,7 @@ The analysis behind this, with debugger logs, is in the comment on the upstream 
 The check being bypassed was added for a reason (a re-entrant `RequestLock` while Chromium
 cancels a composition, crbug.com/1483978). A later Chromium change handles that re-entrancy
 separately, and no problem showed up in testing, but this is a workaround, not a fix.
-Use it at your own risk and remove it once Chromium ships a real fix.
+Use it at your own risk and stop using it once Chromium ships a real fix.
 
 ## Tested
 
@@ -90,7 +90,7 @@ Run `.\build.ps1`. It uses the C# compiler that ships with .NET Framework 4.x on
 Windows 10/11 machine, so no SDK is needed. The result is `dist\ChromiumTsfPatch.exe`.
 
 - `src\ChromiumTsfPatch.cs`: locating and applying the patch (`Patcher`), finding processes (`Scanner`).
-- `src\App.cs`: install / uninstall and the watcher (`Setup`), the window (`MainForm`), UI text (`L`).
+- `src\App.cs`: the patch loop (`Watcher`), the window and tray icon (`MainForm`), UI text (`L`).
 
 ## License
 
