@@ -5,14 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-// UI text in the Windows display language: Japanese, Chinese, otherwise English.
+// UI text.
 static class L
 {
     public enum K
@@ -21,77 +20,30 @@ static class L
         ColApp, ColModule, ColState, Patched, NotPatched, Failed, None, TrayTip, AboutText
     }
 
+    const string NL = "\n";
+
     static readonly string[] EN = {
         "Chromium TSF patch", "Status", "patching while this program runs (closing the window keeps it in the notification area)",
         "Chromium processes", "Open", "Exit", "About",
         "Program", "Module", "State", "patched", "not patched", "failed: ",
         "none found yet (a program shows up about half a minute after it starts)",
         "Still running here. Right-click the icon to exit.",
-        "What it fixes:\n" +
-        "  After a Remote Desktop connection or session switch, Chrome, VS Code and other\n" +
-        "  Chromium / Electron programs stop accepting keyboard and mouse input while a\n" +
-        "  Chinese, Japanese or Korean IME is active.\n\n" +
-        "Cause:\n" +
-        "  TSFTextStore::RequestLock in Chromium rejects the input service's lock request\n" +
-        "  when no text field has focus (issues.chromium.org/issues/328859185).\n\n" +
-        "What it does:\n" +
-        "  Changes that one check in the memory of running programs only. No file on disk\n" +
-        "  is modified and nothing is installed. A program started later is patched as long\n" +
-        "  as this program is running. Programs running as administrator are not touched."
+        "What it fixes" + NL +
+        "After a Remote Desktop connection or session switch, Chrome, VS Code and other Chromium / Electron programs stop accepting keyboard and mouse input while a Chinese, Japanese or Korean IME is active." + NL + NL +
+        "Cause" + NL +
+        "TSFTextStore::RequestLock in Chromium rejects the input service's lock request when no text field has focus (issues.chromium.org/issues/328859185)." + NL + NL +
+        "What it does" + NL +
+        "Changes that one check in the memory of running programs only. No file on disk is modified and nothing is installed. A program started later is patched as long as this program is running. Programs running as administrator are not touched."
     };
 
-    static readonly string[] JA = {
-        "Chromium TSF パッチ", "状態", "このプログラムの実行中はパッチを適用します（ウィンドウを閉じても通知領域に常駐します）",
-        "Chromium のプロセス", "開く", "終了", "バージョン情報",
-        "プログラム", "モジュール", "状態", "パッチ済み", "未パッチ", "失敗: ",
-        "まだ見つかりません（起動から約 30 秒後に表示されます）",
-        "ここで実行を続けています。終了するにはアイコンを右クリックしてください。",
-        "解決する問題:\n" +
-        "  リモート デスクトップ接続やセッション切り替えの後、中国語・日本語・韓国語の IME が\n" +
-        "  有効な状態で、Chrome、VS Code などの Chromium / Electron プログラムが\n" +
-        "  キーボードとマウスの入力を受け付けなくなる。\n\n" +
-        "原因:\n" +
-        "  Chromium の TSFTextStore::RequestLock が、テキスト欄にフォーカスがないときに\n" +
-        "  入力サービスのロック要求を拒否する（issues.chromium.org/issues/328859185）。\n\n" +
-        "動作:\n" +
-        "  実行中のプログラムのメモリ上でその判定だけを変更します。ディスク上のファイルは\n" +
-        "  変更せず、インストールもしません。後から起動したプログラムは、このプログラムが\n" +
-        "  実行中であればパッチされます。管理者として実行中のプログラムには触れません。"
-    };
-
-    static readonly string[] ZH = {
-        "Chromium TSF 补丁", "状态", "本程序运行期间持续修补（关闭窗口后留在通知区域常驻）",
-        "Chromium 进程", "打开", "退出", "关于",
-        "程序", "模块", "状态", "已修补", "未修补", "失败：",
-        "还没有找到（程序启动约半分钟后才会出现）",
-        "仍在这里运行。要退出请右键点击图标。",
-        "解决的问题：\n" +
-        "  远程桌面连接或会话切换之后，在中文、日文、韩文输入法下，Chrome、VS Code 等\n" +
-        "  Chromium / Electron 程序不再接受键盘和鼠标输入。\n\n" +
-        "原因：\n" +
-        "  Chromium 的 TSFTextStore::RequestLock 在没有输入框有焦点时，拒绝了系统输入服务的\n" +
-        "  锁请求（issues.chromium.org/issues/328859185）。\n\n" +
-        "做法：\n" +
-        "  只修改正在运行的程序内存里的那一个判断，不改动磁盘上的任何文件，也不安装任何东西。\n" +
-        "  之后启动的程序，只要本程序还在运行就会被修补。以管理员身份运行的程序不处理。"
-    };
-
-    static readonly string[] cur = Pick();
-
-    static string[] Pick()
-    {
-        string lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        return lang == "ja" ? JA : lang == "zh" ? ZH : EN;
-    }
-
-    public static string T(K k) { return cur[(int)k]; }
+    public static string T(K k) { return EN[(int)k]; }
 }
 
 // The patch loop (one background thread) and what it found, for the window to show.
 static class Watcher
 {
     public const string APP = "ChromiumTsfPatch";
-    public const string VERSION = "1.1.0";
+    public const string VERSION = "1.1.1";
     const int WATCH_INTERVAL_MS = 5000;
     const int LOG_MAX_CHARS = 20000;
 

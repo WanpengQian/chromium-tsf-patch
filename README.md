@@ -30,7 +30,6 @@ That is all: nothing is installed, and no administrator rights are needed.
   A program appears in the list about half a minute after it starts.
 - It does not start by itself. Start it again after you sign in, or put a shortcut with the
   `/hidden` argument (starts straight into the notification area) in your Startup folder.
-- The window follows the Windows display language (English, Japanese, Chinese).
 - Version 1.0.0 installed a copy and a logon entry; this version removes those when it starts.
 
 The executable is not code-signed, so SmartScreen may ask for confirmation, and antivirus
